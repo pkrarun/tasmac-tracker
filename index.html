@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TASMAC – E2E Field Tracker</title>
+<style>
+:root{--green:#0a5c42;--green2:#128a63;--green3:#0d3d2e;--gold:#f6c445;--gold2:#e0a800;--red:#d64541;--blue:#2a4f9e;--purple:#7b3fa0;--orange:#e07b00;--bg:#eef3f1;--card:#fff;--ink:#16241f;--mut:#687972}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif}
+body{background:linear-gradient(180deg,var(--green3) 0,var(--green) 210px,var(--bg) 210px);color:var(--ink);min-height:100vh;padding-bottom:64px}
+header{background:transparent;color:#fff;padding:18px 16px 10px}
+header h1{font-size:19px;font-weight:800;letter-spacing:.4px;text-shadow:0 1px 3px rgba(0,0,0,.3)}
+header .sub{font-size:12px;opacity:.85;margin-top:3px;letter-spacing:.6px;text-transform:uppercase}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:840px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;min-width:46px;border-radius:14px;background:linear-gradient(145deg,var(--gold),var(--gold2));display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;color:#3d2c00;box-shadow:0 4px 12px rgba(0,0,0,.35);letter-spacing:-.5px}
+.badge{background:var(--gold);color:#3d2c00;font-weight:800;font-size:11px;padding:4px 12px;border-radius:99px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.badge.rg{background:#fff;color:var(--green)}
+.wrap{max-width:840px;margin:0 auto;padding:6px 14px 14px}
+.card{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 6px 24px rgba(10,60,45,.10),0 1px 3px rgba(10,60,45,.08);margin-bottom:14px;border:1px solid rgba(10,92,66,.06)}
+.card h2{font-size:15px;color:var(--green);margin-bottom:12px;display:flex;align-items:center;gap:8px;letter-spacing:.2px}
+.card h2::after{content:"";flex:1;height:3px;border-radius:3px;background:linear-gradient(90deg,rgba(246,196,69,.9),rgba(246,196,69,0))}
+label{display:block;font-size:12px;font-weight:700;color:#33463e;margin:12px 0 5px;text-transform:uppercase;letter-spacing:.5px}
+select,input[type=text],input[type=password],input[type=date],input[type=number]{width:100%;padding:12px 14px;border:1.5px solid #d7e0dc;border-radius:12px;font-size:15px;background:#fbfdfc;transition:border .15s,box-shadow .15s}
+select:focus,input:focus{outline:none;border-color:var(--green2);box-shadow:0 0 0 3px rgba(18,138,99,.15)}
+.btn{display:block;width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;font-size:15.5px;font-weight:800;cursor:pointer;margin-top:14px;letter-spacing:.3px;box-shadow:0 4px 14px rgba(10,92,66,.35)}
+.btn:active{transform:scale(.98)}
+.btn.gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#3d2c00;box-shadow:0 4px 14px rgba(224,168,0,.35)}
+.btn.red{background:linear-gradient(135deg,var(--red),#b03330);box-shadow:0 4px 14px rgba(214,69,65,.3)}
+.btn.ghost{background:#fff;color:var(--green);border:1.5px solid var(--green);box-shadow:none}
+.btn.sm{width:auto;padding:8px 16px;font-size:13px;display:inline-block;margin-top:8px}
+.err{color:var(--red);font-size:13px;margin-top:8px;font-weight:700;display:none;background:#fdeeee;border:1px solid #f5c6c4;border-radius:10px;padding:9px 12px}
+.tabs{display:flex;gap:8px;margin-bottom:14px;background:rgba(255,255,255,.14);padding:5px;border-radius:14px;backdrop-filter:blur(4px)}
+.tab{flex:1;text-align:center;padding:11px;border-radius:10px;background:transparent;font-size:13.5px;font-weight:800;color:#eaf5f0;cursor:pointer;letter-spacing:.2px}
+.tab.on{background:#fff;color:var(--green);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.photobox{border:2px dashed #b9cdc5;border-radius:14px;padding:14px;text-align:center;margin-top:8px;background:linear-gradient(180deg,#f6faf8,#eef5f2)}
+.photobox img{max-width:100%;border-radius:12px;margin-top:8px;box-shadow:0 3px 10px rgba(0,0,0,.15)}
+.photobox .hint{font-size:12px;color:var(--mut);margin-top:6px}
+.gpsbtn{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(135deg,var(--blue),#3a66c4);color:#fff;font-weight:800;font-size:13px;padding:10px 16px;border-radius:10px;text-decoration:none;margin-bottom:10px;box-shadow:0 3px 10px rgba(42,79,158,.3)}
+.okline{font-size:12px;color:var(--green2);font-weight:700;margin-top:6px}
+.shopitem{border:1.5px solid #dbe6e1;border-radius:14px;padding:14px;margin-top:10px;position:relative;background:#fcfefd;box-shadow:0 2px 8px rgba(10,60,45,.05)}
+.shopitem .rm{position:absolute;top:10px;right:10px;background:#fdeeee;color:var(--red);border:1px solid #f5c6c4;border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.entry{border-left:4px solid var(--gold);background:linear-gradient(90deg,#f7faf9,#fff);border-radius:10px;padding:11px 13px;margin-top:8px;font-size:13px;box-shadow:0 1px 4px rgba(10,60,45,.07)}
+.entry b{color:var(--green)}
+.entry .meta{color:var(--mut);font-size:12px;margin-top:3px}
+.stat{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.stat .s{flex:1;min-width:118px;background:linear-gradient(145deg,var(--green),var(--green2));color:#fff;border-radius:16px;padding:13px 10px;text-align:center;box-shadow:0 6px 18px rgba(10,92,66,.28)}
+.stat .s.g{background:linear-gradient(145deg,var(--gold2),var(--gold));color:#3d2c00;box-shadow:0 6px 18px rgba(224,168,0,.28)}
+.stat .s.r{background:linear-gradient(145deg,#b03330,var(--red));box-shadow:0 6px 18px rgba(214,69,65,.28)}
+.stat .s.b{background:linear-gradient(145deg,#1d3a78,var(--blue));box-shadow:0 6px 18px rgba(42,79,158,.28)}
+.stat .s.p{background:linear-gradient(145deg,#5e2b7e,var(--purple));box-shadow:0 6px 18px rgba(123,63,160,.28)}
+.stat .s.o{background:linear-gradient(145deg,#b06200,var(--orange));box-shadow:0 6px 18px rgba(224,123,0,.28)}
+.stat .s .n{font-size:26px;font-weight:900;line-height:1.1}
+.stat .s .l{font-size:11px;opacity:.92;margin-top:3px;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px;border-radius:12px;overflow:hidden}
+th{background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;padding:9px 7px;text-align:left;font-size:11.5px;letter-spacing:.3px}
+td{padding:8px 7px;border-bottom:1px solid #e7efeb}
+tr:nth-child(even) td{background:#f4f9f7}
+.scr{overflow-x:auto;border-radius:12px}
+.pill{display:inline-block;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:99px;letter-spacing:.3px}
+.pill.d{background:#d3efe3;color:var(--green)}
+.pill.s{background:#fdf0c8;color:#8a6d00}
+.pill.o{background:#dce7fb;color:var(--blue)}
+.pill.l{background:#ffe9d1;color:var(--orange)}
+.pill.m{background:#efdcf7;color:var(--purple)}
+.pill.a{background:#fde3e2;color:var(--red)}
+.pill.ok{background:#d3efe3;color:var(--green)}
+.pill.nr{background:#fde3e2;color:var(--red)}
+.pill.memo{background:var(--red);color:#fff}
+.chkrow{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap}
+label.chk{flex:1;min-width:105px;display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid #d7e0dc;border-radius:12px;padding:12px 8px;font-size:13.5px;font-weight:800;color:#33463e;background:#fbfdfc;cursor:pointer;text-transform:none;letter-spacing:0;margin:12px 0 0}
+label.chk input{width:18px;height:18px;accent-color:var(--green2)}
+label.chk.on{border-color:var(--green2);background:#e9f6f0;color:var(--green)}
+label.chk.lv.on{border-color:var(--red);background:#fdeeee;color:var(--red)}
+.thumb{width:44px;height:44px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.25)}
+.modal{position:fixed;inset:0;background:rgba(6,24,18,.9);display:none;align-items:center;justify-content:center;z-index:99;padding:16px}
+.modal img{max-width:100%;max-height:90vh;border-radius:12px}
+.row2{display:flex;gap:10px}
+.row2>*{flex:1}
+.note{font-size:12.5px;color:#6b6034;background:#fffbe9;border:1px solid #f0dfa4;border-radius:12px;padding:10px 12px;margin-top:10px}
+.hidden{display:none}
+footer{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.95);border-top:1px solid #e2eae6;text-align:center;font-size:11px;color:var(--mut);padding:9px;backdrop-filter:blur(6px);font-weight:600;letter-spacing:.3px}
+.okmsg{background:linear-gradient(90deg,#d3efe3,#e8f7f0);color:var(--green);font-weight:800;border-radius:12px;padding:13px;text-align:center;margin-top:12px;display:none;border:1px solid #b5e2cd}
+.hero{text-align:center;padding:4px 0 12px}
+.hero .big{font-size:15px;font-weight:800;color:var(--green3)}
+.hero .small{font-size:12px;color:var(--mut);margin-top:3px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{padding:9px 16px;border-radius:99px;border:1.5px solid #d7e0dc;background:#fff;font-size:13px;font-weight:800;color:#33463e;cursor:pointer}
+.chip.on{background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;border-color:var(--green)}
+.alertrow{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1.5px solid #f5c6c4;background:#fff7f7;border-radius:12px;padding:10px 12px;margin-top:8px;flex-wrap:wrap}
+.alertrow .who{font-weight:800;font-size:13px}
+.alertrow .who .sub2{font-weight:600;color:var(--mut);font-size:11.5px}
+.mbtns{display:flex;gap:6px;flex-wrap:wrap}
+.mbtn{border:none;border-radius:8px;padding:7px 10px;font-size:11.5px;font-weight:800;cursor:pointer}
+.mbtn.lv{background:#ffe9d1;color:var(--orange)}
+.mbtn.ml{background:#efdcf7;color:var(--purple)}
+.mbtn.ab{background:#fde3e2;color:var(--red)}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:11px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div class="brand">
+      <div class="logo">TAS</div>
+      <div>
+        <h1>TASMAC – E2E Field Tracker</h1>
+        <div class="sub">Field Manpower • Depot • Shop • Office Visit Tracking</div>
+      </div>
+    </div>
+    <div style="text-align:right">
+      <span class="badge rg" id="hRegion" style="display:none"></span>
+      <span class="badge" id="hDM" style="display:none"></span>
+      <button class="btn red sm" id="btnLogout" style="display:none;margin-top:6px" onclick="logout()">Logout</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ============ LOGIN ============ -->
+  <div id="pgLogin">
+    <div class="card" style="max-width:640px;margin:0 auto 14px">
+      <div class="hero">
+        <div class="big">Welcome to TASMAC Visit Tracking</div>
+        <div class="small">Login with your DM Office / SRM Office to record today's visits</div>
+      </div>
+      <h2>🔐 Field / Office Login</h2>
+      <label>Select DM Office (Region-wise)</label>
+      <select id="selDM"><option value="">-- Select DM Office --</option></select>
+      <label>Password</label>
+      <input type="password" id="inpPass" placeholder="Enter password" autocomplete="off">
+      <div class="err" id="loginErr">Wrong password. Please check and try again.</div>
+      <button class="btn" onclick="login()">Login</button>
+      <button class="btn ghost" onclick="openAdmin()">📊 Reports Login (Master / Cluster Manager)</button>
+    </div>
+  </div>
+
+  <!-- ============ MAIN ============ -->
+  <div id="pgMain" class="hidden" style="max-width:640px;margin:0 auto">
+    <div class="tabs">
+      <div class="tab on" id="tabEntry" onclick="showTab('entry')">📝 New Entry</div>
+      <div class="tab" id="tabToday" onclick="showTab('today')">📋 Today's Entries</div>
+    </div>
+
+    <div id="secEntry">
+      <div class="card">
+        <h2>📝 Visit Entry — <span id="entDate"></span></h2>
+        <label>Manpower Name (with Emp ID)</label>
+        <select id="selEmp"><option value="">-- Select Name --</option></select>
+        <div class="okline" id="empInfo"></div>
+        <label>Today's Status — tick all that apply</label>
+        <div class="chkrow">
+          <label class="chk" id="lbDepot"><input type="checkbox" id="ckDepot" onchange="onTypeChange()"> 🏭 Depot</label>
+          <label class="chk" id="lbShop"><input type="checkbox" id="ckShop" onchange="onTypeChange()"> 🏪 Shop</label>
+          <label class="chk" id="lbSRM"><input type="checkbox" id="ckSRM" onchange="onTypeChange()"> 🏢 <span id="srmLbl">SRM Office</span></label>
+          <label class="chk" id="lbSalem"><input type="checkbox" id="ckSalem" onchange="onTypeChange()"> 🏛 Salem Office</label>
+          <label class="chk lv" id="lbLeave"><input type="checkbox" id="ckLeave" onchange="onLeaveChange()"> 🌴 Leave</label>
+        </div>
+
+        <div id="secDepot" class="hidden">
+          <label>Depot Name</label>
+          <input type="text" id="inpDepot" placeholder="Depot name">
+          <label>Depot GPS Photo</label>
+          <div class="photobox">
+            <a class="gpsbtn" href="https://gpsmapcameraonline.com/" target="_blank" rel="noopener">📷 Open GPS Map Camera</a>
+            <div class="hint">1) Take photo in GPS Map Camera → save &nbsp; 2) Upload it below</div>
+            <input type="file" accept="image/*" onchange="takePhoto(this)">
+            <div class="okline"></div>
+            <img class="hidden">
+          </div>
+        </div>
+
+        <div id="secShop" class="hidden">
+          <label style="margin-top:14px">Shop Visits</label>
+          <div id="shopList"></div>
+          <button class="btn gold sm" onclick="addShop()">➕ Add Shop</button>
+        </div>
+
+        <div id="secSRM" class="hidden">
+          <label style="margin-top:14px"><span id="srmLbl2">SRM Office</span> GPS Photo</label>
+          <div class="photobox">
+            <a class="gpsbtn" href="https://gpsmapcameraonline.com/" target="_blank" rel="noopener">📷 Open GPS Map Camera</a>
+            <div class="hint">1) Take photo in GPS Map Camera → save &nbsp; 2) Upload it below</div>
+            <input type="file" accept="image/*" onchange="takePhoto(this)">
+            <div class="okline"></div>
+            <img class="hidden">
+          </div>
+        </div>
+
+        <div id="secSalem" class="hidden">
+          <label style="margin-top:14px">Salem Office GPS Photo</label>
+          <div class="photobox">
+            <a class="gpsbtn" href="https://gpsmapcameraonline.com/" target="_blank" rel="noopener">📷 Open GPS Map Camera</a>
+            <div class="hint">1) Take photo in GPS Map Camera → save &nbsp; 2) Upload it below</div>
+            <input type="file" accept="image/*" onchange="takePhoto(this)">
+            <div class="okline"></div>
+            <img class="hidden">
+          </div>
+        </div>
+
+        <div id="secLeave" class="hidden">
+          <label>Leave Reason (optional)</label>
+          <input type="text" id="inpLeaveReason" placeholder="e.g. Sick leave, personal work">
+        </div>
+
+        <div class="err" id="entErr"></div>
+        <button class="btn" onclick="submitVisit()">✅ Submit</button>
+        <div class="okmsg" id="okMsg">✅ Recorded successfully!</div>
+      </div>
+    </div>
+
+    <div id="secToday" class="hidden">
+      <div class="card">
+        <h2>📋 Today's Entries — <span id="tdDM"></span></h2>
+        <div id="todayList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ REPORTS LOGIN ============ -->
+  <div id="pgAdminLogin" class="hidden" style="max-width:640px;margin:0 auto">
+    <div class="card">
+      <h2>📊 Reports Login</h2>
+      <label>User</label>
+      <select id="selMaster">
+        <option value="">-- Select User --</option>
+        <optgroup label="— Master (Head of Operations) —">
+          <option>Arun</option>
+        </optgroup>
+        <optgroup label="— Cluster Managers —" id="ogCM"></optgroup>
+      </select>
+      <label>Password</label>
+      <input type="password" id="inpAdminPass" placeholder="Enter your password">
+      <div class="err" id="adminErr">Wrong user or password.</div>
+      <button class="btn" onclick="adminLogin()">Open Reports</button>
+      <button class="btn ghost" onclick="backToLogin()">← Back</button>
+    </div>
+  </div>
+
+  <!-- ============ REPORTS ============ -->
+  <div id="pgAdmin" class="hidden">
+    <div class="card">
+      <h2>📊 Reports Dashboard <span class="badge" id="whoMaster"></span></h2>
+      <div class="row2">
+        <div><label>From Date</label><input type="date" id="repFrom" onchange="renderReports()"></div>
+        <div><label>To Date</label><input type="date" id="repTo" onchange="renderReports()"></div>
+      </div>
+      <div class="row2">
+        <button class="btn ghost sm" onclick="setRange('today')">Today</button>
+        <button class="btn ghost sm" onclick="setRange('week')">Last 7 Days</button>
+        <button class="btn ghost sm" onclick="setRange('month')">This Month</button>
+        <button class="btn ghost sm" onclick="setRange('all')">All Time</button>
+      </div>
+      <label>Region View — click to drill down</label>
+      <div class="chips" id="regionChips"></div>
+    </div>
+
+    <div class="stat" id="statCards"></div>
+
+    <div class="card">
+      <h2>⚠ Attendance Alerts — <span id="alertDate"></span></h2>
+      <div class="legend">
+        <span class="pill ok">REPORTED</span><span class="pill l">LEAVE</span><span class="pill m">MEDICAL</span><span class="pill a">ABSENT</span><span class="pill nr">NOT REPORTED</span><span class="pill memo">⚠ MEMO — 2+ days not reported</span>
+      </div>
+      <div id="alertList"></div>
+    </div>
+
+    <div class="card">
+      <h2>🌏 Region-wise (SRM) Report</h2>
+      <div class="scr"><table id="tblRegion"></table></div>
+    </div>
+
+    <div class="card">
+      <h2>🏙 DM Office-wise Report</h2>
+      <div class="scr"><table id="tblDM"></table></div>
+    </div>
+
+    <div class="card">
+      <h2>🏪 Shops Visited (with shop numbers)</h2>
+      <div class="scr"><table id="tblShops"></table></div>
+    </div>
+
+    <div class="card">
+      <h2>👷 Manpower-wise Report (DOJ • Days Worked • Attendance)</h2>
+      <div class="scr"><table id="tblEmp"></table></div>
+    </div>
+
+    <div class="card">
+      <h2>🧾 Visit Log (with photos)</h2>
+      <div class="scr"><table id="tblLog"></table></div>
+    </div>
+
+    <div class="card">
+      <h2>💾 Data & Downloads</h2>
+      <div class="note">Each phone stores its own entries. Ask staff to press <b>Export</b> and send you the file (WhatsApp/email). Import all files here to build the consolidated report.</div>
+      <button class="btn gold" onclick="exportData()">⬆ Export This Device's Data (share to HO)</button>
+      <label style="margin-top:12px">Import staff data files (select one or many)</label>
+      <input type="file" accept=".json" multiple id="impFiles" onchange="importData(this)">
+      <button class="btn ghost" onclick="exportCSV()">⬇ Visits Report CSV (Excel)</button>
+      <button class="btn ghost" onclick="exportEmpCSV()">⬇ Manpower Summary CSV (Excel)</button>
+      <button class="btn red" onclick="clearOld()">🗑 Clear entries older than 60 days</button>
+    </div>
+    <button class="btn ghost" onclick="backToLogin()">← Back to Login</button>
+  </div>
+</div>
+
+<div class="modal" id="modal" onclick="this.style.display='none'"><img id="modalImg"></div>
+<footer>TASMAC – E2E Field Tracker • Bonton Softwares</footer>
+
+<script>
+/* ================= MASTER DATA ================= */
+const EMPLOYEES = [{"id": "VT-1182", "name": "Prajith Kumar P", "doj": "2024-04-11", "dm": "Chennai North", "depot": "Ambattur-I", "region": "Chennai Region", "cm": "Ragu", "kind": "field"}, {"id": "VT-1328", "name": "Harish", "doj": "2026-07-01", "dm": "Chennai North", "depot": "Ambattur-I", "region": "Chennai Region", "cm": "Ragu", "kind": "field"}, {"id": "VT-1242", "name": "Vinith", "doj": "2025-08-01", "dm": "Chennai Central", "depot": "Ambattur-II", "region": "Chennai Region", "cm": "Ragu", "kind": "field"}, {"id": "VT-1349", "name": "Vignesh R", "doj": "2026-01-03", "dm": "Chennai Central", "depot": "Ambattur-II", "region": "Chennai Region", "cm": "Ragu", "kind": "field"}, {"id": "VT-1350", "name": "Deepak S", "doj": "2026-01-04", "dm": "Chennai South", "depot": "Ambattur-III", "region": "Chennai Region", "cm": "Ragu", "kind": "field"}, {"id": "VT-1110", "name": "Sanjay", "doj": "2024-02-09", "dm": "Chennai South", "depot": "Ambattur-III", "region": "Chennai Region", "cm": "Ragu", "kind": "field"}, {"id": "VT-1299", "name": "Mageshwaran K", "doj": "2025-08-09", "dm": "Chennai South", "depot": "Ambattur-III", "region": "Chennai Region", "cm": "Ragu", "kind": "field"}, {"id": "VT-1216", "name": "Arunkumar M", "doj": "2024-02-12", "dm": "Kancheepuram North", "depot": "Thirumazhaisai-III", "region": "Chennai Region", "cm": "Ragu", "kind": "field"}, {"id": "VT-1336", "name": "Deepak M", "doj": "2026-11-02", "dm": "Kancheepuram North", "depot": "Thirumazhaisai-III", "region": "Chennai Region", "cm": "Ragu", "kind": "field"}, {"id": "VT-1338", "name": "Raji R", "doj": "16-02-2026", "dm": "Kancheepuram North", "depot": "Thirumazhaisai-III", "region": "Chennai Region", "cm": "Ragu", "kind": "field"}, {"id": "VT-1209", "name": "Siva M", "doj": "2024-02-12", "dm": "Kancheepuram South", "depot": "Kancheepuram south", "region": "Chennai Region", "cm": "Ramkumar", "kind": "field"}, {"id": "VT-1322", "name": "Somulokesh", "doj": "2025-06-12", "dm": "Tiruvallur West", "depot": "Tiruvallur West", "region": "Chennai Region", "cm": "Ramkumar", "kind": "field"}, {"id": "VT-1330", "name": "Yuvaraj S", "doj": "2026-09-01", "dm": "Tiruvallur West", "depot": "Tiruvallur West", "region": "Chennai Region", "cm": "Ramkumar", "kind": "field"}, {"id": "VT-1257", "name": "Parthiban R", "doj": "2025-04-02", "dm": "Tiruvallur East", "depot": "Thirumazhaisai-I", "region": "Chennai Region", "cm": "Ramkumar", "kind": "field"}, {"id": "VT-1314", "name": "Selva Piriyan", "doj": "2025-11-14", "dm": "Tiruvallur East", "depot": "Thirumazhaisai-II", "region": "Chennai Region", "cm": "Ramkumar", "kind": "field"}, {"id": "VT-1337", "name": "Vadivelan", "doj": "2026-12-02", "dm": "Tiruvallur West", "depot": "Tiruvallur West", "region": "Chennai Region", "cm": "Ramkumar", "kind": "field"}, {"id": "New Joining", "name": "Tamilrasan", "doj": "2026-03-07", "dm": "Coimbatore South", "depot": "Coimbatore South", "region": "Coimbatore Region", "cm": "Aravindan", "kind": "field"}, {"id": "VT-1313", "name": "Ranjith", "doj": "2025-01-11", "dm": "Coimbatore South", "depot": "Coimbatore South", "region": "Coimbatore Region", "cm": "Aravindan", "kind": "field"}, {"id": "VT-1090", "name": "K.Gunasekaran", "doj": "2024-04-16", "dm": "Coimbatore North", "depot": "Coimbatore North", "region": "Coimbatore Region", "cm": "Aravindan", "kind": "field"}, {"id": "VT-1339", "name": "Guhabalan N", "doj": "2026-02-16", "dm": "Coimbatore North", "depot": "Coimbatore North", "region": "Coimbatore Region", "cm": "Aravindan", "kind": "field"}, {"id": "VT-1125", "name": "Subash", "doj": "2024-02-09", "dm": "Erode", "depot": "Erode", "region": "Coimbatore Region", "cm": "Aravindan", "kind": "field"}, {"id": "VT-1107", "name": "Ramesh Kumar S", "doj": "2024-02-09", "dm": "Erode", "depot": "Gobi", "region": "Coimbatore Region", "cm": "Aravindan", "kind": "field"}, {"id": "VT-1342", "name": "Sathish Kumar", "doj": "2026-09-03", "dm": "Erode", "depot": "Gobi", "region": "Coimbatore Region", "cm": "Aravindan", "kind": "field"}, {"id": "VT-1202", "name": "Balasubramani S", "doj": "2024-02-12", "dm": "Tiruppur", "depot": "Kangeyam", "region": "Coimbatore Region", "cm": "Aravindan", "kind": "field"}, {"id": "New Joining", "name": "Sasi kumar", "doj": "2026-01-07", "dm": "Tiruppur", "depot": "Kangeyam", "region": "Coimbatore Region", "cm": "Aravindan", "kind": "field"}, {"id": "VT-1146", "name": "Thirunavukkarasu", "doj": "2024-01-10", "dm": "Karur", "depot": "Karur", "region": "Coimbatore Region", "cm": "Aravindan", "kind": "field"}, {"id": "VT-1176", "name": "Arun S", "doj": "2024-03-11", "dm": "Karur", "depot": "Karur", "region": "Coimbatore Region", "cm": "Aravindan", "kind": "field"}, {"id": "VT-1198", "name": "Ramesh M", "doj": "2024-11-29", "dm": "Ooty", "depot": "Ooty", "region": "Coimbatore Region", "cm": "Aravindan", "kind": "field"}, {"id": "VT-1167", "name": "Kamaraj", "doj": "2024-01-11", "dm": "Coimbatore South", "depot": "Coimbatore South", "region": "Coimbatore Region", "cm": "Aravindan", "kind": "field"}, {"id": "VT-1173", "name": "Augustine A.U", "doj": "2024-01-11", "dm": "Ooty", "depot": "Ooty", "region": "Coimbatore Region", "cm": "Aravindan", "kind": "field"}, {"id": "VT-1168", "name": "Jijendherkrishna P", "doj": "2024-01-11", "dm": "Coimbatore South", "depot": "Pollachi", "region": "Coimbatore Region", "cm": "Aravindan", "kind": "field"}, {"id": "VT-1172", "name": "Elladurai", "doj": "2024-01-11", "dm": "Coimbatore South", "depot": "Pollachi", "region": "Coimbatore Region", "cm": "Aravindan", "kind": "field"}, {"id": "VT-1183", "name": "Mahesh Kumar A", "doj": "2024-04-11", "dm": "Tiruppur", "depot": "Tiruppur", "region": "Coimbatore Region", "cm": "Aravindan", "kind": "field"}, {"id": "VT-1091", "name": "Sivasyilam P", "doj": "2024-04-16", "dm": "Tiruppur", "depot": "Tiruppur", "region": "Coimbatore Region", "cm": "Aravindan", "kind": "field"}, {"id": "VT-1128", "name": "Sivalingam B", "doj": "2024-02-09", "dm": "Dindigul", "depot": "Dindigul", "region": "Madurai Region", "cm": "Ramachandran", "kind": "field"}, {"id": "VT-1170", "name": "Vinoth Pandiyan", "doj": "2024-01-11", "dm": "Dindigul", "depot": "Dindigul", "region": "Madurai Region", "cm": "Ramachandran", "kind": "field"}, {"id": "VT-1142", "name": "Karuppanan", "doj": "2024-09-24", "dm": "Madurai North", "depot": "Madurai North", "region": "Madurai Region", "cm": "Ramachandran", "kind": "field"}, {"id": "VT-1250", "name": "Kannadasan S", "doj": "2025-01-22", "dm": "Madurai North", "depot": "Madurai North", "region": "Madurai Region", "cm": "Ramachandran", "kind": "field"}, {"id": "VT-1266", "name": "Prakash R", "doj": "2025-06-03", "dm": "Madurai North", "depot": "Madurai North", "region": "Madurai Region", "cm": "Ramachandran", "kind": "field"}, {"id": "VT-1119", "name": "Sibi Kannan", "doj": "2024-02-09", "dm": "Madurai South", "depot": "Madurai South", "region": "Madurai Region", "cm": "Ramachandran", "kind": "field"}, {"id": "VT-1197", "name": "Suganthan C", "doj": "2024-11-27", "dm": "Madurai South", "depot": "Madurai South", "region": "Madurai Region", "cm": "Ramachandran", "kind": "field"}, {"id": "VT-1347", "name": "Karuppaiya P", "doj": "19-03-2026", "dm": "Nagercoil", "depot": "Nagercoil", "region": "Madurai Region", "cm": "Satheesh", "kind": "field"}, {"id": "VT-1327", "name": "Abimanyu", "doj": "2026-07-01", "dm": "Nagercoil", "depot": "Nagercoil", "region": "Madurai Region", "cm": "Satheesh", "kind": "field"}, {"id": "VT-1190", "name": "Pradhap S", "doj": "2024-11-11", "dm": "Nagercoil", "depot": "Nagercoil", "region": "Madurai Region", "cm": "Satheesh", "kind": "field"}, {"id": "VT-1118", "name": "Karthickraja", "doj": "2024-02-09", "dm": "Ramnad", "depot": "Ramnad", "region": "Madurai Region", "cm": "Sridhar", "kind": "field"}, {"id": "VT-1141", "name": "Balamurugan S", "doj": "2024-09-24", "dm": "Ramnad", "depot": "Ramnad", "region": "Madurai Region", "cm": "Sridhar", "kind": "field"}, {"id": "VT-1325", "name": "Jeya Prakash", "doj": "2026-02-01", "dm": "Ramnad", "depot": "Ramnad", "region": "Madurai Region", "cm": "Sridhar", "kind": "field"}, {"id": "VT-1116", "name": "Malaiyandi", "doj": "2024-02-09", "dm": "Sivagangai", "depot": "Sivagangai", "region": "Madurai Region", "cm": "Sridhar", "kind": "field"}, {"id": "VT-1187", "name": "Rajesh Prabu M", "doj": "2024-05-11", "dm": "Sivagangai", "depot": "Sivagangai", "region": "Madurai Region", "cm": "Sridhar", "kind": "field"}, {"id": "VT-1303", "name": "Srikanth R", "doj": "2025-09-22", "dm": "Sivagangai", "depot": "Sivagangai", "region": "Madurai Region", "cm": "Sridhar", "kind": "field"}, {"id": "VT-1117", "name": "Sumesh", "doj": "2024-02-09", "dm": "Theni", "depot": "Theni", "region": "Madurai Region", "cm": "Ramachandran", "kind": "field"}, {"id": "VT-1283", "name": "Thangamurugan M", "doj": "2025-01-07", "dm": "Theni", "depot": "Theni", "region": "Madurai Region", "cm": "Ramachandran", "kind": "field"}, {"id": "VT-1095", "name": "Tamilarasan", "doj": "2024-08-05", "dm": "Tirunelveli", "depot": "Tirunelveli", "region": "Madurai Region", "cm": "Satheesh", "kind": "field"}, {"id": "VT-1231", "name": "Roshan M V", "doj": "2024-12-17", "dm": "Tirunelveli", "depot": "Tirunelveli", "region": "Madurai Region", "cm": "Satheesh", "kind": "field"}, {"id": "VT-1367", "name": "Arjun", "doj": "2026-01-06", "dm": "Tirunelveli", "depot": "Tirunelveli", "region": "Madurai Region", "cm": "Satheesh", "kind": "field"}, {"id": "VT-1262", "name": "Haribalakrishnan K", "doj": "2025-02-16", "dm": "Tuticorin", "depot": "Tuticorin", "region": "Madurai Region", "cm": "Satheesh", "kind": "field"}, {"id": "VT-1174", "name": "Mohan Muneeshwaran V", "doj": "2024-02-11", "dm": "Tuticorin", "depot": "Tuticorin", "region": "Madurai Region", "cm": "Satheesh", "kind": "field"}, {"id": "VT-1348", "name": "Marimuthu", "doj": "23-03-2026", "dm": "Tuticorin", "depot": "Tuticorin", "region": "Madurai Region", "cm": "Satheesh", "kind": "field"}, {"id": "VT-1143", "name": "Samuvel", "doj": "2024-09-24", "dm": "Virudhunagar", "depot": "Virudhunagar", "region": "Madurai Region", "cm": "Sridhar", "kind": "field"}, {"id": "VT-1223", "name": "Amuthaselvakumar R", "doj": "2024-04-12", "dm": "Virudhunagar", "depot": "Virudhunagar", "region": "Madurai Region", "cm": "Sridhar", "kind": "field"}, {"id": "VT-1127", "name": "Balamurugan N", "doj": "2024-02-09", "dm": "Arakkonam", "depot": "Arakkonam", "region": "Salem Region", "cm": "Vijay", "kind": "field"}, {"id": "VT-1122", "name": "Sivakumar M", "doj": "2024-02-09", "dm": "Arakkonam", "depot": "Arakkonam", "region": "Salem Region", "cm": "Vijay", "kind": "field"}, {"id": "VT-1152", "name": "Thambidurai C", "doj": "2024-01-10", "dm": "Dharmapuri", "depot": "Dharmapuri", "region": "Salem Region", "cm": "Aravindan", "kind": "field"}, {"id": "VT-1106", "name": "Murugan G", "doj": "2024-02-09", "dm": "Krishnagiri", "depot": "Krishnagiri", "region": "Salem Region", "cm": "Vijay", "kind": "field"}, {"id": "VT-1191", "name": "Janakiraman M", "doj": "2024-11-15", "dm": "Krishnagiri", "depot": "Krishnagiri", "region": "Salem Region", "cm": "Vijay", "kind": "field"}, {"id": "VT-1217", "name": "Prasanth G", "doj": "2024-02-12", "dm": "Dharmapuri", "depot": "Dharmapuri", "region": "Salem Region", "cm": "Aravindan", "kind": "field"}, {"id": "VT-1078", "name": "T.Thiagu", "doj": "2024-01-01", "dm": "Namakkal", "depot": "Namakkal", "region": "Salem Region", "cm": "Aravindan", "kind": "field"}, {"id": "VT-1099", "name": "Manimaran M", "doj": "2024-01-07", "dm": "Namakkal", "depot": "Namakkal", "region": "Salem Region", "cm": "Aravindan", "kind": "field"}, {"id": "VT-1246", "name": "Pradeesh R", "doj": "2025-01-20", "dm": "Namakkal", "depot": "Namakkal", "region": "Salem Region", "cm": "Aravindan", "kind": "field"}, {"id": "VT-1285", "name": "Jayaprakasam A", "doj": "2025-01-07", "dm": "Salem", "depot": "Salem West", "region": "Salem Region", "cm": "Aravindan", "kind": "field"}, {"id": "VT-1188", "name": "Mathavamoorthi N", "doj": "2024-05-11", "dm": "Salem", "depot": "Salem Sandiyur", "region": "Salem Region", "cm": "Aravindan", "kind": "field"}, {"id": "VT-1227", "name": "Pragadeesh N", "doj": "2024-10-12", "dm": "Salem", "depot": "Salem Sandiyur", "region": "Salem Region", "cm": "Aravindan", "kind": "field"}, {"id": "VT-1238", "name": "Jeeva M", "doj": "2025-02-01", "dm": "Salem", "depot": "Salem Sandiyur", "region": "Salem Region", "cm": "Aravindan", "kind": "field"}, {"id": "VT-1222", "name": "Kavin Prasanth C", "doj": "2024-03-12", "dm": "Salem", "depot": "Salem West", "region": "Salem Region", "cm": "Aravindan", "kind": "field"}, {"id": "VT-1232", "name": "Elango R", "doj": "2024-12-18", "dm": "Salem", "depot": "Salem West", "region": "Salem Region", "cm": "Aravindan", "kind": "field"}, {"id": "VT-1155", "name": "Praveenkumar S", "doj": "2024-01-10", "dm": "Tiruvannamalai", "depot": "Tiruvannamalai", "region": "Salem Region", "cm": "Satheesh", "kind": "field"}, {"id": "VT-1156", "name": "Veerapandiyan R", "doj": "2024-01-10", "dm": "Tiruvannamalai", "depot": "Tiruvannamalai", "region": "Salem Region", "cm": "Satheesh", "kind": "field"}, {"id": "VT-1205", "name": "Manjunathan P", "doj": "2024-02-12", "dm": "Tiruvannamalai", "depot": "Tiruvannamalai", "region": "Salem Region", "cm": "Satheesh", "kind": "field"}, {"id": "VT-1140", "name": "Gopi S", "doj": "2024-09-24", "dm": "Vellore", "depot": "Vellore", "region": "Salem Region", "cm": "Vijay", "kind": "field"}, {"id": "VT-1199", "name": "Prasanth M", "doj": "2024-02-12", "dm": "Vellore", "depot": "Vellore", "region": "Salem Region", "cm": "Vijay", "kind": "field"}, {"id": "VT-1111", "name": "Vignesh M", "doj": "2024-02-09", "dm": "Vellore", "depot": "Vellore", "region": "Salem Region", "cm": "Vijay", "kind": "field"}, {"id": "VT-1144", "name": "Sathishkumar C", "doj": "2024-09-24", "dm": "Cuddalore", "depot": "Cuddalore", "region": "Trichy Region", "cm": "Satheesh", "kind": "field"}, {"id": "VT-1164", "name": "Balaji N", "doj": "2024-11-10", "dm": "Villupuram", "depot": "Cuddalore", "region": "Trichy Region", "cm": "Satheesh", "kind": "field"}, {"id": "VT-1239", "name": "Chandramohan M", "doj": "2025-02-01", "dm": "Cuddalore", "depot": "Cuddalore", "region": "Trichy Region", "cm": "Satheesh", "kind": "field"}, {"id": "VT-1236", "name": "Kumaresan M", "doj": "2025-01-09", "dm": "Cuddalore", "depot": "Cuddalore", "region": "Trichy Region", "cm": "Satheesh", "kind": "field"}, {"id": "VT-1326", "name": "Balasubbiyamaniyan S", "doj": "2025-02-01", "dm": "Cuddalore", "depot": "Cuddalore", "region": "Trichy Region", "cm": "Satheesh", "kind": "field"}, {"id": "VT-1137", "name": "Sathyaseelan S", "doj": "2024-09-24", "dm": "Kumbakonam", "depot": "Kumbakonam", "region": "Trichy Region", "cm": "Sivashankarn", "kind": "field"}, {"id": "VT-1296", "name": "Kumaresan K", "doj": "2025-02-01", "dm": "Kumbakonam", "depot": "Kumbakonam", "region": "Trichy Region", "cm": "Sivashankarn", "kind": "field"}, {"id": "VT-1113", "name": "Utthanda Raman", "doj": "2024-02-09", "dm": "Perambalur", "depot": "Perambalur", "region": "Trichy Region", "cm": "Satheesh", "kind": "field"}, {"id": "VT-1301", "name": "Elayaraja K", "doj": "2025-12-09", "dm": "Perambalur", "depot": "Perambalur", "region": "Trichy Region", "cm": "Satheesh", "kind": "field"}, {"id": "VT-1185", "name": "Chandrasekar R", "doj": "2024-05-11", "dm": "Pudukkottai", "depot": "Pudukkottai", "region": "Trichy Region", "cm": "Sivashankarn", "kind": "field"}, {"id": "VT-1321", "name": "Karuppaiya k", "doj": "2025-03-12", "dm": "Pudukkottai", "depot": "Pudukkottai", "region": "Trichy Region", "cm": "Sivashankarn", "kind": "field"}, {"id": "New Joining", "name": "Chidambaram", "doj": "2026-09-07", "dm": "Pudukkottai", "depot": "Pudukkottai", "region": "Trichy Region", "cm": "Sivashankarn", "kind": "field"}, {"id": "VT-1154", "name": "Arunprasanth G", "doj": "2024-01-10", "dm": "Thanjavur", "depot": "Thanjavur", "region": "Trichy Region", "cm": "Sivashankarn", "kind": "field"}, {"id": "VT-1235", "name": "Vigneshwaran S.M.R", "doj": "2024-12-27", "dm": "Thanjavur", "depot": "Thanjavur", "region": "Trichy Region", "cm": "Sivashankarn", "kind": "field"}, {"id": "VT-1224", "name": "Suryakumar S", "doj": "2024-06-12", "dm": "Thanjavur", "depot": "Thanjavur", "region": "Trichy Region", "cm": "Sivashankarn", "kind": "field"}, {"id": "VT-1230", "name": "Sabarinathan M", "doj": "2024-12-16", "dm": "Tiruvarur", "depot": "Tiruvarur", "region": "Trichy Region", "cm": "Sivashankarn", "kind": "field"}, {"id": "VT-1233", "name": "Sellamuthu P", "doj": "2024-12-20", "dm": "Tiruvarur", "depot": "Tiruvarur", "region": "Trichy Region", "cm": "Sivashankarn", "kind": "field"}, {"id": "BT-052", "name": "Mohamed Fizal", "doj": "", "dm": "Tiruvarur", "depot": "Tiruvarur", "region": "Trichy Region", "cm": "Sivashankarn", "kind": "field"}, {"id": "VT-1132", "name": "Govindaraja D", "doj": "2024-09-24", "dm": "Trichy", "depot": "Trichy", "region": "Trichy Region", "cm": "Sridhar", "kind": "field"}, {"id": "VT-1138", "name": "Sridharan P", "doj": "2024-09-24", "dm": "Trichy", "depot": "Trichy", "region": "Trichy Region", "cm": "Sridhar", "kind": "field"}, {"id": "VT-1203", "name": "Dharmalingam S", "doj": "2024-02-12", "dm": "Trichy", "depot": "Trichy", "region": "Trichy Region", "cm": "Sridhar", "kind": "field"}, {"id": "VT-1324", "name": "Vignesh V", "doj": "18-12-2025", "dm": "Trichy", "depot": "Trichy", "region": "Trichy Region", "cm": "Sridhar", "kind": "field"}, {"id": "VT-1218", "name": "Boobalan", "doj": "2024-02-12", "dm": "Tiruvannamalai", "depot": "Villupuram", "region": "Trichy Region", "cm": "Satheesh", "kind": "field"}, {"id": "VT-1121", "name": "Karthikeyan", "doj": "2024-02-09", "dm": "Villupuram", "depot": "Villupuram", "region": "Trichy Region", "cm": "Satheesh", "kind": "field"}, {"id": "VT-1124", "name": "Kannan A", "doj": "2024-02-09", "dm": "Villupuram", "depot": "Villupuram", "region": "Trichy Region", "cm": "Satheesh", "kind": "field"}, {"id": "VT-1295", "name": "Natarajan M", "doj": "2025-01-09", "dm": "Salem Office", "depot": "", "region": "Salem Region", "cm": "", "kind": "office"}, {"id": "VT-1105", "name": "Manoj R", "doj": "2024-02-09", "dm": "SRM Office", "depot": "", "region": "Coimbatore Region", "cm": "", "kind": "office"}, {"id": "VT-1193", "name": "Dhanasekaran S", "doj": "2024-11-20", "dm": "Salem Office", "depot": "", "region": "Salem Region", "cm": "", "kind": "office"}, {"id": "VT-1165", "name": "Sathishkumar A", "doj": "2024-10-19", "dm": "Salem Office", "depot": "", "region": "Salem Region", "cm": "", "kind": "office"}, {"id": "VT-1225", "name": "Venkateshwaran P", "doj": "2024-09-12", "dm": "Salem Office", "depot": "", "region": "Salem Region", "cm": "", "kind": "office"}, {"id": "VT-1264", "name": "Senthil Kumar S", "doj": "2025-01-03", "dm": "SRM Office", "depot": "", "region": "Salem Region", "cm": "", "kind": "office"}, {"id": "VT-1084", "name": "R.Dhanapal", "doj": "2024-02-13", "dm": "SRM Office", "depot": "", "region": "Trichy Region", "cm": "", "kind": "office"}];   // {id,name,doj,dm,depot,region,cm,kind}
+const REGIONS = ["Chennai Region", "Coimbatore Region", "Madurai Region", "Salem Region", "Trichy Region"];
+const DM_BY_REGION = {"Chennai Region": ["Chennai Central", "Chennai North", "Chennai South", "Kancheepuram North", "Kancheepuram South", "Tiruvallur East", "Tiruvallur West"], "Coimbatore Region": ["Coimbatore North", "Coimbatore South", "Erode", "Karur", "Ooty", "Tiruppur"], "Madurai Region": ["Dindigul", "Madurai North", "Madurai South", "Nagercoil", "Ramnad", "Sivagangai", "Theni", "Tirunelveli", "Tuticorin", "Virudhunagar"], "Salem Region": ["Arakkonam", "Dharmapuri", "Krishnagiri", "Namakkal", "Salem", "Tiruvannamalai", "Vellore"], "Trichy Region": ["Cuddalore", "Kumbakonam", "Perambalur", "Pudukkottai", "Thanjavur", "Tiruvannamalai", "Tiruvarur", "Trichy", "Villupuram"]};   // field DM offices per region
+const OFFICE_LOGINS = ["SRM Office","Salem Office"];
+const CMS = ["Aravindan", "Ragu", "Ramachandran", "Ramkumar", "Satheesh", "Sivashankarn", "Sridhar", "Vijay"];               // cluster manager names
+const MASTER_USERS = {"Arun":"PKRap@#6699"};
+CMS.forEach(c=>{ const L=c.slice(0,4); MASTER_USERS[c]=L.charAt(0).toUpperCase()+L.slice(1).toLowerCase()+"@123"; });
+const LS_V = "tasmac_visits_v3", LS_M = "tasmac_marks_v3";
+const GPS_CAM_URL = "https://gpsmapcameraonline.com/";
+
+/* ================= STATE ================= */
+let curDM=null, curRegion=null, curKind=null;
+let repUser=null, repScope=null, repRegion="ALL";
+
+/* ================= HELPERS ================= */
+const $ = id => document.getElementById(id);
+const todayStr = () => new Date().toISOString().slice(0,10);
+const load = k => { try { return JSON.parse(localStorage.getItem(k)||"[]"); } catch(e){ return []; } };
+const save = (k,v) => localStorage.setItem(k, JSON.stringify(v));
+const dmPass = d => { const L=(d.match(/[A-Za-z]/g)||[]).join("").slice(0,4); return L.charAt(0).toUpperCase()+L.slice(1).toLowerCase()+"@123"; };
+const ekey = e => e.id+"|"+e.name;
+const fmtD = d => { if(!d) return "-"; const p=d.split("-"); return p[2]+"-"+p[1]+"-"+p[0]; };
+const addDays = (s,n) => { const d=new Date(s); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); };
+
+/* ================= INIT ================= */
+REGIONS.forEach(r=>{
+  const og=document.createElement("optgroup"); og.label="— "+r+" —";
+  DM_BY_REGION[r].forEach(d=>{ const o=document.createElement("option"); o.value=d; o.textContent=d; og.appendChild(o); });
+  $("selDM").appendChild(og);
+});
+const ogO=document.createElement("optgroup"); ogO.label="— Office Staff —";
+OFFICE_LOGINS.forEach(d=>{ const o=document.createElement("option"); o.value=d; o.textContent=d; ogO.appendChild(o); });
+$("selDM").appendChild(ogO);
+CMS.forEach(c=>{ const o=document.createElement("option"); o.textContent=c; $("ogCM").appendChild(o); });
+$("entDate").textContent = new Date().toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
+
+/* ================= LOGIN (FIELD/OFFICE) ================= */
+function login(){
+  const d=$("selDM").value, p=$("inpPass").value.trim();
+  $("loginErr").style.display="none";
+  if(!d){ alert("Please select your DM Office"); return; }
+  if(p !== dmPass(d)){ $("loginErr").style.display="block"; return; }
+  curDM=d;
+  curKind = OFFICE_LOGINS.includes(d) ? "office" : "field";
+  const mine = EMPLOYEES.filter(e=>e.dm===d);
+  curRegion = mine.length? mine[0].region : "";
+  $("pgLogin").classList.add("hidden"); $("pgMain").classList.remove("hidden");
+  $("hDM").textContent=d; $("hDM").style.display="inline-block";
+  $("hRegion").textContent=curKind==="office" ? "Office Staff" : curRegion; $("hRegion").style.display="inline-block";
+  $("btnLogout").style.display="inline-block";
+  $("tdDM").textContent=d;
+  // ticks visibility
+  if(curKind==="office"){
+    $("lbDepot").style.display="none"; $("lbShop").style.display="none"; $("lbSalem").style.display="none";
+    $("srmLbl").textContent=d; $("srmLbl2").textContent=d;
+  } else {
+    $("lbDepot").style.display=""; $("lbShop").style.display="";
+    $("lbSalem").style.display = (curRegion==="Salem Region") ? "" : "none";
+    $("srmLbl").textContent="SRM Office"; $("srmLbl2").textContent="SRM Office";
+  }
+  ["ckDepot","ckShop","ckSRM","ckSalem","ckLeave"].forEach(k=>$(k).checked=false); onTypeChange();
+  const sel=$("selEmp"); sel.innerHTML='<option value="">-- Select Name --</option>';
+  EMPLOYEES.forEach((e,i)=>{ if(e.dm===d){ const o=document.createElement("option"); o.value=i; o.textContent=e.name+" ("+e.id+")"; sel.appendChild(o); }});
+  sel.onchange=()=>{ const e=EMPLOYEES[sel.value];
+    $("empInfo").textContent=e? ("Emp ID: "+e.id+(e.depot?" • Depot: "+e.depot:"")+" • "+e.region+(e.cm?" • CM: "+e.cm:"")):"";
+    if(e) $("inpDepot").value=e.depot||""; };
+  renderToday();
+}
+function logout(){ location.reload(); }
+function backToLogin(){ location.reload(); }
+
+/* ================= TABS ================= */
+function showTab(t){
+  $("tabEntry").classList.toggle("on", t==="entry");
+  $("tabToday").classList.toggle("on", t==="today");
+  $("secEntry").classList.toggle("hidden", t!=="entry");
+  $("secToday").classList.toggle("hidden", t!=="today");
+  if(t==="today") renderToday();
+}
+
+/* ================= TYPES ================= */
+function selTypes(){ return {depot:$("ckDepot").checked, shop:$("ckShop").checked, srm:$("ckSRM").checked, salem:$("ckSalem").checked, leave:$("ckLeave").checked}; }
+function onLeaveChange(){
+  if($("ckLeave").checked){ ["ckDepot","ckShop","ckSRM","ckSalem"].forEach(k=>$(k).checked=false); }
+  onTypeChange();
+}
+function onTypeChange(){
+  if(($("ckDepot").checked||$("ckShop").checked||$("ckSRM").checked||$("ckSalem").checked) && $("ckLeave").checked) $("ckLeave").checked=false;
+  const t=selTypes();
+  $("lbDepot").classList.toggle("on",t.depot); $("lbShop").classList.toggle("on",t.shop);
+  $("lbSRM").classList.toggle("on",t.srm); $("lbSalem").classList.toggle("on",t.salem);
+  $("lbLeave").classList.toggle("on",t.leave);
+  $("secDepot").classList.toggle("hidden", !t.depot);
+  $("secShop").classList.toggle("hidden", !t.shop);
+  $("secSRM").classList.toggle("hidden", !t.srm);
+  $("secSalem").classList.toggle("hidden", !t.salem);
+  $("secLeave").classList.toggle("hidden", !t.leave);
+  if(t.shop && $("shopList").children.length===0) addShop();
+}
+
+/* ================= SHOP ROWS ================= */
+function photoBoxHTML(){
+  return `<div class="photobox">
+      <a class="gpsbtn" href="${GPS_CAM_URL}" target="_blank" rel="noopener">📷 Open GPS Map Camera</a>
+      <div class="hint">1) Take photo in GPS Map Camera → save &nbsp; 2) Upload it below</div>
+      <input type="file" accept="image/*" onchange="takePhoto(this)">
+      <div class="okline"></div>
+      <img class="hidden">
+    </div>`;
+}
+function addShop(){
+  const div=document.createElement("div"); div.className="shopitem";
+  div.innerHTML=`<button class="rm" onclick="this.parentElement.remove()">✖ Remove</button>
+    <label>Shop Number</label>
+    <input type="text" class="shopNo" inputmode="numeric" placeholder="Enter TASMAC shop number">
+    <label>Shop GPS Photo</label>${photoBoxHTML()}`;
+  $("shopList").appendChild(div);
+}
+
+/* ================= PHOTO ================= */
+function takePhoto(inp){
+  const file=inp.files && inp.files[0];
+  if(!file) return;
+  const box=inp.closest(".photobox");
+  const img=new Image();
+  const rdr=new FileReader();
+  rdr.onload=e=>{ img.src=e.target.result; };
+  img.onload=()=>{
+    const MAX=720; let w=img.width,h=img.height;
+    if(w>h && w>MAX){h=h*MAX/w;w=MAX;} else if(h>=w && h>MAX){w=w*MAX/h;h=MAX;}
+    const c=document.createElement("canvas"); c.width=w; c.height=h;
+    c.getContext("2d").drawImage(img,0,0,w,h);
+    const data=c.toDataURL("image/jpeg",0.55);
+    const prev=box.querySelector("img"); prev.src=data; prev.classList.remove("hidden");
+    box.dataset.photo=data;
+    box.querySelector(".okline").textContent="✅ GPS photo attached ("+new Date().toLocaleTimeString("en-IN")+")";
+  };
+  rdr.readAsDataURL(file);
+}
+
+/* ================= SUBMIT ================= */
+function submitVisit(){
+  const err=$("entErr"); err.style.display="none";
+  const fail=m=>{ err.textContent=m; err.style.display="block"; window.scrollTo({top:0,behavior:"smooth"}); };
+  const ei=$("selEmp").value, t=selTypes();
+  if(ei==="") return fail("Please select manpower name.");
+  if(!t.depot && !t.shop && !t.srm && !t.salem && !t.leave) return fail("Please tick your today's status.");
+  const emp=EMPLOYEES[ei];
+  const types=[]; if(t.depot)types.push("DEPOT"); if(t.shop)types.push("SHOP"); if(t.srm||t.salem)types.push("OFFICE"); if(t.leave)types.push("LEAVE");
+  const rec={ id: Date.now()+"_"+Math.random().toString(36).slice(2,7),
+    date: todayStr(), time: new Date().toLocaleTimeString("en-IN"),
+    dm: curDM, region: emp.region, cm: emp.cm||"", empId: emp.id, name: emp.name, type: types.join("+") };
+  if(t.leave){ rec.leave={reason: $("inpLeaveReason").value.trim()}; }
+  if(t.depot){
+    const box=$("secDepot").querySelector(".photobox");
+    if(!$("inpDepot").value.trim()) return fail("Please enter depot name.");
+    if(!box.dataset.photo) return fail("Please upload the depot GPS photo.");
+    rec.depot={name:$("inpDepot").value.trim(), photo:box.dataset.photo};
+  }
+  if(t.shop){
+    const items=[...$("shopList").children];
+    if(items.length===0) return fail("Please add at least one shop.");
+    rec.shops=[];
+    for(const it of items){
+      const no=it.querySelector(".shopNo").value.trim();
+      const box=it.querySelector(".photobox");
+      if(!no) return fail("Please enter shop number for every shop.");
+      if(!box.dataset.photo) return fail("Please upload GPS photo for shop "+no+".");
+      rec.shops.push({no, photo:box.dataset.photo});
+    }
+  }
+  if(t.srm || t.salem){
+    rec.offices=[];
+    if(t.srm){
+      const box=$("secSRM").querySelector(".photobox");
+      if(!box.dataset.photo) return fail("Please upload the "+(curKind==="office"?curDM:"SRM Office")+" GPS photo.");
+      rec.offices.push({type:(curKind==="office"?curDM:"SRM Office"), photo:box.dataset.photo});
+    }
+    if(t.salem){
+      const box=$("secSalem").querySelector(".photobox");
+      if(!box.dataset.photo) return fail("Please upload the Salem Office GPS photo.");
+      rec.offices.push({type:"Salem Office", photo:box.dataset.photo});
+    }
+  }
+  const all=load(LS_V); all.push(rec);
+  try{ save(LS_V, all); }
+  catch(e){ return fail("Storage full on this device. Please Export data from Reports, then Clear old entries."); }
+  $("selEmp").value=""; $("empInfo").textContent=""; $("inpLeaveReason").value="";
+  ["ckDepot","ckShop","ckSRM","ckSalem","ckLeave"].forEach(k=>$(k).checked=false); onTypeChange();
+  ["secDepot","secSRM","secSalem"].forEach(s=>{
+    const box=$(s).querySelector(".photobox"); delete box.dataset.photo;
+    box.querySelector("img").classList.add("hidden"); box.querySelector(".okline").textContent=""; box.querySelector("input[type=file]").value="";
+  });
+  $("shopList").innerHTML="";
+  $("okMsg").style.display="block"; setTimeout(()=>$("okMsg").style.display="none",3000);
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ================= TODAY ================= */
+function renderToday(){
+  const list=load(LS_V).filter(v=>v.date===todayStr() && v.dm===curDM);
+  const el=$("todayList");
+  if(list.length===0){ el.innerHTML='<div class="note">No entries yet today.</div>'; return; }
+  el.innerHTML=list.map(v=>{
+    const parts=[];
+    if(v.leave) parts.push("🌴 On Leave"+(v.leave.reason?" ("+v.leave.reason+")":""));
+    if(v.depot) parts.push("🏭 Depot: "+v.depot.name);
+    if(v.shops) parts.push("🏪 Shops: "+v.shops.map(s=>s.no).join(", "));
+    if(v.offices) parts.push("🏢 "+v.offices.map(o=>o.type).join(", "));
+    return `<div class="entry"><b>${v.name}</b> (${v.empId})
+      <div class="meta">🕐 ${v.time} • ${parts.join(" + ")}</div></div>`;
+  }).join("");
+}
+
+/* ================= REPORTS AUTH & SCOPE ================= */
+function openAdmin(){ $("pgLogin").classList.add("hidden"); $("pgAdminLogin").classList.remove("hidden"); }
+function adminLogin(){
+  const u=$("selMaster").value, p=$("inpAdminPass").value;
+  if(!u || MASTER_USERS[u]!==p){ $("adminErr").style.display="block"; return; }
+  repUser=u;
+  repScope = (u==="Arun") ? EMPLOYEES : EMPLOYEES.filter(e=>e.cm===u);
+  $("pgAdminLogin").classList.add("hidden"); $("pgAdmin").classList.remove("hidden");
+  $("whoMaster").textContent = (u==="Arun") ? "👤 Arun — Head of Operations (Full Access)" : "👤 "+u+" — Cluster Manager ("+repScope.length+" manpower)";
+  // region chips for scope
+  const regs=[...new Set(repScope.map(e=>e.region))].sort();
+  const chips=[["ALL","Consolidated"]].concat(regs.map(r=>[r,r.replace(" Region","")]));
+  $("regionChips").innerHTML=chips.map(([v,l])=>`<button class="chip${v==="ALL"?" on":""}" data-r="${v}" onclick="pickRegion('${v}',this)">${l}</button>`).join("");
+  repRegion="ALL";
+  setRange("today");
+}
+function pickRegion(r,btn){
+  repRegion=r;
+  [...$("regionChips").children].forEach(c=>c.classList.toggle("on", c===btn));
+  renderReports();
+}
+function scopeEmps(){
+  return repScope.filter(e=>repRegion==="ALL" || e.region===repRegion);
+}
+function scopeVisits(){
+  const keys=new Set(scopeEmps().map(ekey));
+  return load(LS_V).filter(v=>v.date>=$("repFrom").value && v.date<=$("repTo").value && keys.has(v.empId+"|"+v.name));
+}
+function scopeMarks(){
+  const keys=new Set(scopeEmps().map(ekey));
+  return load(LS_M).filter(m=>m.date>=$("repFrom").value && m.date<=$("repTo").value && keys.has(m.empId+"|"+m.name));
+}
+function setRange(r){
+  const t=new Date(); const fmt=d=>d.toISOString().slice(0,10);
+  if(r==="today"){ $("repFrom").value=fmt(t); $("repTo").value=fmt(t); }
+  if(r==="week"){ const f=new Date(t); f.setDate(t.getDate()-6); $("repFrom").value=fmt(f); $("repTo").value=fmt(t); }
+  if(r==="month"){ $("repFrom").value=fmt(new Date(t.getFullYear(),t.getMonth(),2)); $("repTo").value=fmt(t); }
+  if(r==="all"){ $("repFrom").value="2026-01-01"; $("repTo").value=fmt(t); }
+  renderReports();
+}
+
+/* ================= ATTENDANCE STATUS ================= */
+function dayStatus(e, date, visits, marks){
+  // priority: visit > mark > nothing
+  const k=ekey(e);
+  const v=visits.find(x=>(x.empId+"|"+x.name)===k && x.date===date);
+  if(v){ return v.leave ? {st:"LEAVE", src:"self", note:v.leave.reason||""} : {st:"REPORTED", src:"self"}; }
+  const m=marks.find(x=>(x.empId+"|"+x.name)===k && x.date===date);
+  if(m) return {st:m.status.toUpperCase(), src:m.by, note:m.remarks||""};
+  return {st:"NOT REPORTED"};
+}
+function consecMissing(e, uptoDate){
+  // count consecutive days (ending uptoDate) with no visit & no mark, from DOJ onwards
+  const av=load(LS_V), am=load(LS_M); const k=ekey(e);
+  let n=0, d=uptoDate;
+  for(let i=0;i<30;i++){
+    if(e.doj && d<e.doj) break;
+    const hasV=av.some(x=>(x.empId+"|"+x.name)===k && x.date===d);
+    const hasM=am.some(x=>(x.empId+"|"+x.name)===k && x.date===d);
+    if(hasV||hasM) break;
+    n++; d=addDays(d,-1);
+  }
+  return n;
+}
+function markEmp(idx, status){
+  const e=scopeEmps()[idx];
+  const remarks = window.prompt("Remarks for "+e.name+" ("+status+"):","") || "";
+  const marks=load(LS_M);
+  const date=$("repTo").value;
+  // replace existing mark same emp+date
+  const k=ekey(e);
+  const filtered=marks.filter(m=>!((m.empId+"|"+m.name)===k && m.date===date));
+  filtered.push({ id: Date.now()+"_"+Math.random().toString(36).slice(2,7),
+    date, empId:e.id, name:e.name, dm:e.dm, region:e.region, cm:e.cm||"",
+    status, remarks, by:repUser, time:new Date().toLocaleTimeString("en-IN") });
+  save(LS_M, filtered);
+  renderReports();
+}
+
+/* ================= RENDER REPORTS ================= */
+function renderReports(){
+  const emps=scopeEmps();
+  const vs=scopeVisits();
+  const ms=scopeMarks();
+  const toD=$("repTo").value;
+  $("alertDate").textContent=fmtD(toD);
+
+  // ---- stat cards ----
+  const fieldN=emps.filter(e=>e.kind==="field").length;
+  const officeN=emps.filter(e=>e.kind==="office").length;
+  const av=load(LS_V), am=load(LS_M);
+  let rep=0,lv=0,med=0,abs=0,nr=0;
+  emps.forEach(e=>{
+    if(e.doj && toD<e.doj) return;
+    const st=dayStatus(e,toD,av,am).st;
+    if(st==="REPORTED")rep++; else if(st==="LEAVE")lv++; else if(st==="MEDICAL LEAVE")med++; else if(st==="ABSENT")abs++; else nr++;
+  });
+  let depotV=0, shopV=0, officeV=0; const shopSet=new Set();
+  vs.forEach(v=>{ if(v.depot)depotV++; if(v.shops){shopV+=v.shops.length; v.shops.forEach(s=>shopSet.add(v.region+"|"+s.no));} if(v.offices)officeV+=v.offices.length; });
+  $("statCards").innerHTML=`
+    <div class="s"><div class="n">${fieldN}</div><div class="l">Field Manpower</div></div>
+    <div class="s b"><div class="n">${officeN}</div><div class="l">Office Staff<br>(SRM + Salem)</div></div>
+    <div class="s"><div class="n">${rep}</div><div class="l">Reported on ${fmtD(toD)}</div></div>
+    <div class="s r"><div class="n">${nr}</div><div class="l">Not Reported</div></div>
+    <div class="s o"><div class="n">${lv+med}</div><div class="l">Leave / Medical</div></div>
+    <div class="s r"><div class="n">${abs}</div><div class="l">Absent (marked)</div></div>
+    <div class="s"><div class="n">${depotV}</div><div class="l">Depot Visits</div></div>
+    <div class="s g"><div class="n">${shopV}</div><div class="l">Shop Visits</div></div>
+    <div class="s g"><div class="n">${shopSet.size}</div><div class="l">Unique Shops</div></div>
+    <div class="s b"><div class="n">${officeV}</div><div class="l">Office Visits</div></div>`;
+
+  // ---- attendance alerts ----
+  const rows=[];
+  emps.slice().sort((a,b)=>a.region.localeCompare(b.region)||a.name.localeCompare(b.name)).forEach(e=>{
+    if(e.doj && toD<e.doj) return;
+    const st=dayStatus(e,toD,av,am);
+    if(st.st==="REPORTED") return;
+    const missing=consecMissing(e,toD);
+    const memo=missing>=2 ? `<span class="pill memo">⚠ MEMO — ${missing} days not reported</span>` : "";
+    const pill = st.st==="LEAVE" ? '<span class="pill l">LEAVE</span>' :
+                 st.st==="MEDICAL LEAVE" ? '<span class="pill m">MEDICAL</span>' :
+                 st.st==="ABSENT" ? '<span class="pill a">ABSENT</span>' : '<span class="pill nr">NOT REPORTED</span>';
+    const note=st.note? ` <span style="color:#6b7280;font-size:11px">— ${st.note}${st.src&&st.src!=="self"?" (by "+st.src+")":""}</span>`:"";
+    const idx=scopeEmps().indexOf(e);
+    const btns = st.st==="NOT REPORTED" ? `<div class="mbtns">
+        <button class="mbtn lv" onclick="markEmp(${idx},'Leave')">Mark Leave</button>
+        <button class="mbtn ml" onclick="markEmp(${idx},'Medical Leave')">Medical</button>
+        <button class="mbtn ab" onclick="markEmp(${idx},'Absent')">Absent</button></div>` : "";
+    rows.push(`<div class="alertrow"><div class="who">${e.name} <span class="sub2">(${e.id}) • ${e.dm}${e.cm?" • CM: "+e.cm:""}</span><br>${pill}${memo}${note}</div>${btns}</div>`);
+  });
+  $("alertList").innerHTML = rows.length? rows.join("") : '<div class="note" style="background:#e8f7f0;border-color:#b5e2cd;color:var(--green)">✅ Everyone in this view has reported on '+fmtD(toD)+'.</div>';
+
+  // ---- region-wise ----
+  const regs=[...new Set(repScope.map(e=>e.region))].sort();
+  const byR={};
+  regs.forEach(r=>byR[r]={p:new Set(),d:0,s:0,o:0,l:0,total:repScope.filter(e=>e.region===r).length});
+  vs.forEach(v=>{ const b=byR[v.region]; if(!b) return; b.p.add(v.empId+"|"+v.name); if(v.depot)b.d++; if(v.shops)b.s+=v.shops.length; if(v.offices)b.o+=v.offices.length; if(v.leave)b.l++; });
+  $("tblRegion").innerHTML=`<tr><th>Region (SRM)</th><th>Reported / Total</th><th>Depot</th><th>Shop</th><th>Office</th><th>Leave</th></tr>`+
+    regs.map(r=>{ const b=byR[r]; return `<tr><td><b>${r}</b></td><td>${b.p.size} / ${b.total}</td><td>${b.d}</td><td>${b.s}</td><td>${b.o}</td><td>${b.l}</td></tr>`; }).join("");
+
+  // ---- DM-wise ----
+  const dms=[...new Set(emps.map(e=>e.dm))].sort();
+  const byD={};
+  dms.forEach(d=>{ const first=emps.find(e=>e.dm===d); byD[d]={r:first.region,p:new Set(),d:0,s:0,o:0,l:0,total:emps.filter(e=>e.dm===d).length}; });
+  vs.forEach(v=>{ const b=byD[v.dm]; if(!b) return; b.p.add(v.empId+"|"+v.name); if(v.depot)b.d++; if(v.shops)b.s+=v.shops.length; if(v.offices)b.o+=v.offices.length; if(v.leave)b.l++; });
+  $("tblDM").innerHTML=`<tr><th>DM Office</th><th>Region</th><th>Reported / Total</th><th>Depot</th><th>Shop</th><th>Office</th><th>Leave</th></tr>`+
+    dms.map(d=>{ const b=byD[d]; return `<tr><td><b>${d}</b></td><td>${b.r}</td><td>${b.p.size} / ${b.total}</td><td>${b.d}</td><td>${b.s}</td><td>${b.o}</td><td>${b.l}</td></tr>`; }).join("");
+
+  // ---- shops with numbers ----
+  const shopsByR={};
+  vs.forEach(v=>{ if(v.shops) v.shops.forEach(s=>{ shopsByR[v.region]=shopsByR[v.region]||{}; const m=shopsByR[v.region]; m[s.no]=(m[s.no]||0)+1; }); });
+  const srows=Object.keys(shopsByR).sort().map(r=>{
+    const m=shopsByR[r];
+    const list=Object.keys(m).sort((a,b)=>m[b]-m[a]).map(no=>`<span class="pill s">#${no}×${m[no]}</span>`).join(" ");
+    return `<tr><td><b>${r}</b></td><td>${Object.keys(m).length}</td><td>${list}</td></tr>`;
+  }).join("");
+  $("tblShops").innerHTML=`<tr><th>Region</th><th>Unique Shops</th><th>Shop Numbers (× visits)</th></tr>${srows||'<tr><td colspan="3">No shop visits in this range</td></tr>'}`;
+
+  // ---- manpower-wise ----
+  const stats={};
+  vs.forEach(v=>{ const k=v.empId+"|"+v.name; stats[k]=stats[k]||{d:0,s:0,o:0,l:0,days:new Set()};
+    if(v.depot)stats[k].d++; if(v.shops)stats[k].s+=v.shops.length; if(v.offices)stats[k].o+=v.offices.length; if(v.leave)stats[k].l++; stats[k].days.add(v.date); });
+  const mstats={};
+  ms.forEach(m=>{ const k=m.empId+"|"+m.name; mstats[k]=mstats[k]||{L:0,M:0,A:0};
+    if(m.status==="Leave")mstats[k].L++; if(m.status==="Medical Leave")mstats[k].M++; if(m.status==="Absent")mstats[k].A++; });
+  const now=new Date(todayStr());
+  const erows=emps.slice().sort((a,b)=>a.region.localeCompare(b.region)||a.dm.localeCompare(b.dm)||a.name.localeCompare(b.name)).map(e=>{
+    const st=stats[ekey(e)]||{d:0,s:0,o:0,l:0,days:new Set()};
+    const mk=mstats[ekey(e)]||{L:0,M:0,A:0};
+    let dw="-";
+    if(e.doj){ dw=Math.floor((now-new Date(e.doj))/86400000)+1; if(dw<1) dw=1; }
+    const missing=consecMissing(e,toD);
+    const memo=missing>=2? `<span class="pill memo">⚠ ${missing}d</span>`:"";
+    return `<tr><td>${e.name}<br><span style="color:#6b7280">${e.id}${e.cm?" • CM: "+e.cm:""}</span></td>
+      <td>${e.dm}${e.depot?"<br><span style='color:#6b7280'>Depot: "+e.depot+"</span>":""}<br><span style="color:#6b7280">${e.region}</span></td>
+      <td>${fmtD(e.doj)}</td><td><b>${dw}</b></td><td>${st.days.size}</td><td>${st.d}</td><td>${st.s}</td><td>${st.o}</td>
+      <td>${st.l+mk.L}</td><td>${mk.M}</td><td>${mk.A}</td><td>${memo||"—"}</td></tr>`;
+  }).join("");
+  $("tblEmp").innerHTML=`<tr><th>Name</th><th>DM / Depot / Region</th><th>DOJ</th><th>Days<br>Worked</th><th>Days<br>Reported</th><th>Depot</th><th>Shop</th><th>Office</th><th>Leave</th><th>Medical</th><th>Absent</th><th>Alert</th></tr>${erows}`;
+
+  // ---- log ----
+  const lrows=vs.slice().reverse().map(v=>{
+    let ph="";
+    if(v.depot) ph+=`<img class="thumb" src="${v.depot.photo}" onclick="viewImg(this.src)">`;
+    if(v.shops) v.shops.forEach(s=>ph+=`<img class="thumb" src="${s.photo}" onclick="viewImg(this.src)">`);
+    if(v.offices) v.offices.forEach(o=>ph+=`<img class="thumb" src="${o.photo}" onclick="viewImg(this.src)">`);
+    const wl=[];
+    if(v.leave) wl.push(`<span class="pill l">LEAVE</span> ${v.leave.reason||""}`);
+    if(v.depot) wl.push(`<span class="pill d">DEPOT</span> ${v.depot.name}`);
+    if(v.shops) wl.push(`<span class="pill s">SHOP</span> ${v.shops.map(s=>s.no).join(", ")}`);
+    if(v.offices) wl.push(`<span class="pill o">OFFICE</span> ${v.offices.map(o=>o.type).join(", ")}`);
+    return `<tr><td>${v.date}<br>${v.time}</td><td>${v.name}<br><span style="color:#6b7280">${v.dm} • ${v.region}</span></td><td>${wl.join("<br>")}</td><td>${ph}</td></tr>`;
+  }).join("");
+  $("tblLog").innerHTML=`<tr><th>Date/Time</th><th>Manpower</th><th>Status</th><th>Photos</th></tr>${lrows||'<tr><td colspan="4">No data</td></tr>'}`;
+}
+function viewImg(src){ $("modalImg").src=src; $("modal").style.display="flex"; }
+
+/* ================= EXPORT / IMPORT ================= */
+function exportData(){
+  const blob=new Blob([JSON.stringify({v:3, visits:load(LS_V), marks:load(LS_M)})],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download="tasmac_data_"+(curDM||repUser||"device").replace(/[^A-Za-z0-9-]/g,"_")+"_"+todayStr()+".json"; a.click();
+}
+function importData(inp){
+  const files=[...inp.files]; if(files.length===0) return;
+  let av=load(LS_V), am=load(LS_M);
+  const vi=new Set(av.map(v=>v.id)), mi=new Set(am.map(m=>m.id));
+  let added=0, done=0;
+  files.forEach(f=>{
+    const r=new FileReader();
+    r.onload=e=>{
+      try{
+        const j=JSON.parse(e.target.result);
+        const vlist=Array.isArray(j)? j : (j.visits||[]);
+        const mlist=Array.isArray(j)? [] : (j.marks||[]);
+        vlist.forEach(v=>{ if(v.id && !vi.has(v.id)){ av.push(v); vi.add(v.id); added++; } });
+        mlist.forEach(m=>{ if(m.id && !mi.has(m.id)){ am.push(m); mi.add(m.id); added++; } });
+      }catch(err){}
+      done++;
+      if(done===files.length){
+        try{ save(LS_V,av); save(LS_M,am); alert(added+" new records imported."); renderReports(); }
+        catch(err){ alert("Storage full — could not import all. Export & clear old data first."); }
+      }
+    };
+    r.readAsText(f);
+  });
+  inp.value="";
+}
+function exportCSV(){
+  const vs=scopeVisits();
+  let csv="Date,Time,Region,DM Office,Cluster Manager,Emp ID,Name,Status,Depot Name,Shop Numbers,Offices,Leave Reason\n";
+  vs.forEach(v=>{
+    csv+=[v.date,v.time,'"'+v.region+'"','"'+v.dm+'"','"'+(v.cm||"")+'"',v.empId,'"'+v.name+'"',v.type,
+      v.depot?'"'+v.depot.name+'"':"", '"'+(v.shops? v.shops.map(s=>s.no).join(" | "):"")+'"',
+      '"'+(v.offices? v.offices.map(o=>o.type).join(" | "):"")+'"',
+      '"'+(v.leave? (v.leave.reason||"Leave"):"")+'"'].join(",")+"\n";
+  });
+  dl(csv, "tasmac_visits_"+$("repFrom").value+"_to_"+$("repTo").value+".csv");
+}
+function exportEmpCSV(){
+  const emps=scopeEmps(); const vs=scopeVisits(); const ms=scopeMarks();
+  const stats={}; vs.forEach(v=>{ const k=v.empId+"|"+v.name; stats[k]=stats[k]||{d:0,s:0,o:0,l:0,days:new Set()};
+    if(v.depot)stats[k].d++; if(v.shops)stats[k].s+=v.shops.length; if(v.offices)stats[k].o+=v.offices.length; if(v.leave)stats[k].l++; stats[k].days.add(v.date); });
+  const mstats={}; ms.forEach(m=>{ const k=m.empId+"|"+m.name; mstats[k]=mstats[k]||{L:0,M:0,A:0};
+    if(m.status==="Leave")mstats[k].L++; if(m.status==="Medical Leave")mstats[k].M++; if(m.status==="Absent")mstats[k].A++; });
+  const now=new Date(todayStr());
+  let csv="Name,Emp ID,Cluster Manager,DM Office,Depot,Region,DOJ,Total Days Worked,Days Reported,Depot Visits,Shop Visits,Office Visits,Leave,Medical,Absent\n";
+  emps.forEach(e=>{
+    const st=stats[ekey(e)]||{d:0,s:0,o:0,l:0,days:new Set()};
+    const mk=mstats[ekey(e)]||{L:0,M:0,A:0};
+    let dw=""; if(e.doj){ dw=Math.floor((now-new Date(e.doj))/86400000)+1; if(dw<1)dw=1; }
+    csv+=['"'+e.name+'"',e.id,'"'+(e.cm||"")+'"','"'+e.dm+'"','"'+(e.depot||"")+'"','"'+e.region+'"',e.doj||"",dw,
+      st.days.size,st.d,st.s,st.o,st.l+mk.L,mk.M,mk.A].join(",")+"\n";
+  });
+  dl(csv, "tasmac_manpower_"+$("repFrom").value+"_to_"+$("repTo").value+".csv");
+}
+function dl(csv,name){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+  a.download=name; a.click();
+}
+function clearOld(){
+  if(!confirm("Delete entries older than 60 days from this device? Export first!")) return;
+  const cut=new Date(); cut.setDate(cut.getDate()-60);
+  const c=cut.toISOString().slice(0,10);
+  save(LS_V, load(LS_V).filter(v=>v.date>=c));
+  save(LS_M, load(LS_M).filter(m=>m.date>=c));
+  alert("Done."); renderReports();
+}
+</script>
+</body>
+</html>
